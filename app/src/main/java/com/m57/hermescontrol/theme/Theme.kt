@@ -42,6 +42,43 @@ internal fun resolveColorScheme(
 }
 
 /**
+ * Material You owns the accent roles, but an active dark AMOLED preset owns
+ * its neutral surfaces and semantic error roles. Other presets continue to
+ * use the complete system palette.
+ */
+internal fun resolveAppColorScheme(
+    preset: ThemePreset,
+    darkTheme: Boolean,
+    dynamicScheme: ColorScheme?,
+): ColorScheme {
+    val base = resolveColorScheme(preset, darkTheme)
+    if (dynamicScheme == null) return base
+    if (preset != ThemePreset.AMOLED || !darkTheme) return dynamicScheme
+    return dynamicScheme.copy(
+        background = base.background,
+        onBackground = base.onBackground,
+        surface = base.surface,
+        onSurface = base.onSurface,
+        surfaceVariant = base.surfaceVariant,
+        onSurfaceVariant = base.onSurfaceVariant,
+        surfaceDim = base.surfaceDim,
+        surfaceBright = base.surfaceBright,
+        surfaceContainerLowest = base.surfaceContainerLowest,
+        surfaceContainerLow = base.surfaceContainerLow,
+        surfaceContainer = base.surfaceContainer,
+        surfaceContainerHigh = base.surfaceContainerHigh,
+        surfaceContainerHighest = base.surfaceContainerHighest,
+        outline = base.outline,
+        outlineVariant = base.outlineVariant,
+        scrim = base.scrim,
+        error = base.error,
+        onError = base.onError,
+        errorContainer = base.errorContainer,
+        onErrorContainer = base.onErrorContainer,
+    )
+}
+
+/**
  * Resolve the semantic status colors for a preset + dark flag.
  * Same fallback rule as the scheme.
  */
@@ -73,7 +110,7 @@ fun HermesControlTheme(
     val context = LocalContext.current
     val dynamicAvailable =
         useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val colorScheme =
+    val dynamicScheme =
         if (dynamicAvailable) {
             if (darkTheme) {
                 dynamicDarkColorScheme(context)
@@ -81,8 +118,9 @@ fun HermesControlTheme(
                 dynamicLightColorScheme(context)
             }
         } else {
-            resolveColorScheme(themePreset, darkTheme)
+            null
         }
+    val colorScheme = resolveAppColorScheme(themePreset, darkTheme, dynamicScheme)
 
     val statusColors = resolveStatusColors(themePreset, darkTheme)
 

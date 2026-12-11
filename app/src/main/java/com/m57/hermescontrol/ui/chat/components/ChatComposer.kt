@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.chat.components
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -96,7 +98,7 @@ import com.m57.hermescontrol.ui.common.ExpressiveLinearProgressIndicator as Line
  * controls row (attach, model/reasoning pill, mic, send) inside it below.
  */
 @Composable
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 fun ChatInputBar(
     inputState: TextFieldState,
     onSend: () -> Unit,
@@ -227,6 +229,10 @@ fun ChatInputBar(
     val composerCanInterrupt = if (recording) holdCanInterrupt.value else canInterrupt
 
     val palette = composerPalette()
+    val borderColor by animateColorAsState(
+        targetValue = if (inputFocused && isConnected) palette.action else palette.cardBorder,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
     BackHandler(enabled = showAttachmentTray) { showAttachmentTray = false }
 
     Box {
@@ -242,9 +248,9 @@ fun ChatInputBar(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 8.dp),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.extraLarge,
                 color = palette.card,
-                border = BorderStroke(width = 1.dp, color = palette.cardBorder),
+                border = BorderStroke(width = 1.dp, color = borderColor),
             ) {
                 Column(modifier = Modifier.padding(top = 8.dp, bottom = 10.dp)) {
                     if (isReceivingContent) {

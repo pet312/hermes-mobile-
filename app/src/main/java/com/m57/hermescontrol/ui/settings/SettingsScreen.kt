@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.settings
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +56,7 @@ import com.m57.hermescontrol.data.local.AuthManager
 import com.m57.hermescontrol.profilelock.ProfileLock
 import com.m57.hermescontrol.profilelock.ProfileLockCard
 import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.HermesScaffold
 import com.m57.hermescontrol.ui.common.NavIcon
@@ -267,9 +269,16 @@ private fun appearanceSummary(state: SettingsUiState): String {
             ThemePreference.LIGHT -> stringResource(R.string.settings_summary_theme_light)
             ThemePreference.DARK -> stringResource(R.string.settings_summary_theme_dark)
         }
+    val dark =
+        state.themePreference == ThemePreference.DARK ||
+            (state.themePreference == ThemePreference.SYSTEM && isSystemInDarkTheme())
     val style =
         if (state.useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            stringResource(R.string.settings_item_use_dynamic_colors)
+            if (state.themePreset == ThemePreset.AMOLED && dark) {
+                stringResource(R.string.settings_summary_amoled_dynamic)
+            } else {
+                stringResource(R.string.settings_item_use_dynamic_colors)
+            }
         } else {
             state.themePreset.label()
         }
