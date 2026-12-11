@@ -6,13 +6,16 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +33,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +43,7 @@ import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -490,6 +495,7 @@ internal fun AdaptiveNavigationShell(
 }
 
 /** Drawer content shared by the modal drawer (narrow) and the permanent sidebar (wide). */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NavigationDrawerBody(
     currentScreen: NavKey,
@@ -521,40 +527,61 @@ private fun NavigationDrawerBody(
             onDismiss = { editAgentName = false },
         )
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 2.dp),
-    ) {
-        // #1747: the active profile's agent name; long-press sets a device-local custom name.
-        Text(
-            text = agentName,
-            modifier =
-                Modifier
-                    .combinedClickable(
-                        onClick = {},
-                        onLongClick = { editAgentName = true },
-                        onLongClickLabel = stringResource(R.string.agent_name_title),
-                    ).testTag("drawer_agent_name"),
-            style =
-                MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                ),
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Box(
-            modifier =
-                Modifier
-                    .size(10.dp)
-                    .background(color = statusColor, shape = CircleShape),
-        )
-    }
-    Text(
-        text = stringResource(R.string.nav_drawer_subtitle),
-        modifier = Modifier.padding(start = 16.dp, bottom = 8.dp, end = 16.dp),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    val animatedStatusColor by animateColorAsState(
+        targetValue = statusColor,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
     )
+    val statusLabel =
+        stringResource(
+            when (connectionStatus) {
+                ConnectionStatus.CONNECTED -> R.string.nav_drawer_connected
+                ConnectionStatus.CONNECTING -> R.string.chat_status_connecting
+                ConnectionStatus.RECONNECTING -> R.string.chat_status_reconnecting
+                ConnectionStatus.DISCONNECTED -> R.string.chat_status_disconnected
+                ConnectionStatus.NO_NETWORK -> R.string.chat_status_no_network
+                ConnectionStatus.AUTH_EXPIRED -> R.string.chat_status_auth_expired
+            },
+        )
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = agentName,
+                modifier =
+                    Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .combinedClickable(
+                            onClick = {},
+                            onLongClick = { editAgentName = true },
+                            onLongClickLabel = stringResource(R.string.agent_name_title),
+                        ).testTag("drawer_agent_name"),
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.nav_drawer_subtitle),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (hasToken) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier.size(10.dp).background(animatedStatusColor, CircleShape),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = statusLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
+    }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     // #1643: a profile lock keeps only its allowed destinations; drop now-empty section headers too.
@@ -596,6 +623,7 @@ private fun NavigationDrawerBody(
                             null
                         },
                     selected = currentScreen == entry.key,
+                    modifier = Modifier.padding(horizontal = 8.dp),
                     onClick = {
                         onItemClick()
                         NavigationController.navigateTo(entry.key)

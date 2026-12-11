@@ -88,7 +88,7 @@ independent animation loops.
   redundant controls, alter the B4 scaffold, or replace the composer gesture owner.
 
 ## Colors
-The app supports 7 built-in presets (`Default/Slate`, `Monochrome`, `Gruvbox`, `Catppuccin`, `AMOLED`, `Nord`, `Garnet`), plus optional Android 12+ wallpaper theming. `Theme.kt` selects the preset; `PaletteTemplate.kt` maps its colors to Material slots. AMOLED is dark-only; light mode falls back to Default.
+The app supports 7 built-in presets (`Default/Slate`, `Monochrome`, `Gruvbox`, `Catppuccin`, `AMOLED`, `Nord`, `Garnet`), plus optional Android 12+ wallpaper theming. `Theme.kt` selects the preset; `PaletteTemplate.kt` maps its colors to Material slots. AMOLED is dark-only; light mode falls back to Default unless wallpaper colors are enabled. Dark AMOLED retains true-black surfaces even with Material You enabled. Fresh installs start in this combined mode.
 
 1. **Surfaces**:
    - `MaterialTheme.colorScheme.background`: Main canvas and full-bleed chat background.
@@ -99,7 +99,7 @@ The app supports 7 built-in presets (`Default/Slate`, `Monochrome`, `Gruvbox`, `
    - Selected navigation drawer items MUST tint icons directly to `primary` to prevent low-contrast grey-on-grey visual loss.
 3. **Semantic Status Colors (`HermesStatusColors`)**:
    - Access semantic status colors through `LocalHermesStatusColors.current`, including when dynamic Material colors are active. Do not substitute Material accent colors for success/warning/error/info.
-   - Pair status colors with icons or labels; color alone is insufficient, especially in Monochrome and AMOLED.
+   - Pair status colors with icons or labels; color alone is insufficient, especially in Monochrome.
    - Every preset must explicitly define `onErrorContainer`. Apply the accessibility contrast requirements below to the actual foreground/background pair.
 
 ## Typography

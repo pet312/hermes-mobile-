@@ -102,7 +102,7 @@ with the official pairing’s measured contrast and why a derived role is needed
   without neon saturation. Single-accent-set themes (Nord) instead keep dark
   "on" text in both modes — pastel accents stay light, so Snow-Storm-style
   light text would fail contrast.
-- **Grayscale status colors** (Monochrome, AMOLED) separate success/warning/
+- **Grayscale status colors** (Monochrome) separate success/warning/
   error/info by lightness only — consumers must pair with icons or labels.
 - Normal-text foreground/background pairs, including accent containers, fixed
   accents, semantic status fills, errors, and the surface ladder, are enforced at **>= 4.5:1 contrast**
@@ -162,10 +162,18 @@ stay in the UI’s exhaustive label mapping, outside the palette model.
 
 `Theme.kt` reads `preset.palette()` and applies the mode fallback above.
 
-Dynamic (Material You) color on API 31+ can optionally override the preset scheme when
-`useDynamicColors = true` (defaults to `false`). Semantic status colors are always resolved from the
-active preset via `LocalHermesStatusColors`. The preset selector stays enabled
-and explains that it controls status colors while Material You supplies app colors.
+Dynamic (Material You) color on API 31+ can override the preset scheme when
+`useDynamicColors = true`. In dark AMOLED, `resolveAppColorScheme` retains the
+pure-black canvas, neutral surface ladder, outlines and semantic error roles,
+while wallpaper accents and their paired foregrounds remain dynamic.
+Other presets and light mode use the complete wallpaper scheme. Semantic status
+colors are always resolved from the active preset via `LocalHermesStatusColors`.
+
+Fresh installs start with Dark + AMOLED + Material You; Android versions below
+API 31 use AMOLED's built-in violet, mint and blue accents. Existing stored
+settings retain their decoded choices. Monochrome remains available for users
+who prefer grayscale. The appearance screen includes an actual scheme preview,
+swatches, and a selected-preset indicator.
 
 ## Adding a new theme
 

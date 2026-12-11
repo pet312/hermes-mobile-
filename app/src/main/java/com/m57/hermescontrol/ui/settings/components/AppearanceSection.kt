@@ -2,6 +2,9 @@ package com.m57.hermescontrol.ui.settings.components
 
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -32,9 +37,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -46,6 +55,7 @@ import com.m57.hermescontrol.theme.ThemePreference
 import com.m57.hermescontrol.theme.ThemePreset
 import com.m57.hermescontrol.theme.ThemeRegistry
 import com.m57.hermescontrol.theme.chatFontScaleIndex
+import com.m57.hermescontrol.theme.resolveColorScheme
 import com.m57.hermescontrol.ui.chat.label
 import com.m57.hermescontrol.ui.common.ExpressiveChoiceRow
 import com.m57.hermescontrol.ui.common.rememberControlledSliderState
@@ -64,11 +74,23 @@ internal fun AppearanceSection(
     onThemePresetChange: (ThemePreset) -> Unit,
     onOpenPet: () -> Unit = {},
 ) {
-    val dynamicAvailable = useDynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val dynamicAvailable = useDynamicColors && dynamicSupported
+    val darkTheme =
+        when (themePreference) {
+            ThemePreference.SYSTEM -> isSystemInDarkTheme()
+            ThemePreference.LIGHT -> false
+            ThemePreference.DARK -> true
+        }
+    val amoledActive = themePreset == ThemePreset.AMOLED && darkTheme
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        AppearancePreview(
+            title = stringResource(R.string.settings_appearance_preview),
+            oledActive = amoledActive,
+        )
         Column(modifier = Modifier.fillMaxWidth()) {
             SettingsGroupHeader(title = stringResource(R.string.settings_appearance_group_theme))
             Column(
@@ -95,8 +117,16 @@ internal fun AppearanceSection(
                 }
                 SettingsSegmentedSwitchItem(
                     title = stringResource(R.string.settings_item_use_dynamic_colors),
-                    subtitle = stringResource(R.string.settings_desc_use_dynamic_colors),
-                    checked = useDynamicColors,
+                    subtitle =
+                        stringResource(
+                            if (dynamicSupported) {
+                                R.string.settings_desc_use_dynamic_colors
+                            } else {
+                                R.string.settings_dynamic_unavailable
+                            },
+                        ),
+                    checked = useDynamicColors && dynamicSupported,
+                    enabled = dynamicSupported,
                     onCheckedChange = onUseDynamicColorsChange,
                     index = 1,
                     count = 2,
@@ -111,10 +141,33 @@ internal fun AppearanceSection(
                     text = stringResource(R.string.settings_item_theme_preset),
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                if (dynamicAvailable) {
+                if (dynamicAvailable || themePreset == ThemePreset.AMOLED) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.settings_desc_theme_preset_dynamic),
+                        text =
+                            stringResource(
+                                when {
+                                    amoledActive && dynamicAvailable -> {
+                                        R.string.settings_desc_amoled_dynamic
+                                    }
+
+                                    amoledActive -> {
+                                        R.string.settings_desc_amoled_accent
+                                    }
+
+                                    themePreset == ThemePreset.AMOLED && dynamicAvailable -> {
+                                        R.string.settings_desc_amoled_light_dynamic
+                                    }
+
+                                    themePreset == ThemePreset.AMOLED -> {
+                                        R.string.settings_desc_amoled_light
+                                    }
+
+                                    else -> {
+                                        R.string.settings_desc_theme_preset_dynamic
+                                    }
+                                },
+                            ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -126,7 +179,11 @@ internal fun AppearanceSection(
                         onClick = { presetsExpanded = true },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(themePreset.label())
+                        Text(themePreset.label(), modifier = Modifier.weight(1f))
+                        Icon(
+                            imageVector = Icons.Filled.ArrowDropDown,
+                            contentDescription = null,
+                        )
                     }
                     DropdownMenu(
                         expanded = presetsExpanded,
@@ -134,8 +191,18 @@ internal fun AppearanceSection(
                         modifier = Modifier.fillMaxWidth(0.85f),
                     ) {
                         ThemeRegistry.forEach { (preset, _) ->
+                            val palette = resolveColorScheme(preset, darkTheme)
                             DropdownMenuItem(
                                 text = { Text(preset.label()) },
+                                modifier = Modifier.semantics { selected = preset == themePreset },
+                                leadingIcon = {
+                                    PaletteSwatches(palette.primary, palette.secondary, palette.tertiary)
+                                },
+                                trailingIcon = {
+                                    if (preset == themePreset) {
+                                        Icon(Icons.Filled.Check, contentDescription = null)
+                                    }
+                                },
                                 onClick = {
                                     onThemePresetChange(preset)
                                     presetsExpanded = false
@@ -179,6 +246,85 @@ internal fun AppearanceSection(
                     )
                 },
                 modifier = Modifier.testTag("settings_appearance_pet_row"),
+            )
+        }
+    }
+}
+
+/** Live sample uses the same scheme as the app, including wallpaper-derived accents. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun AppearancePreview(
+    title: String,
+    oledActive: Boolean,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val primary by animateColorAsState(scheme.primary, MaterialTheme.motionScheme.fastEffectsSpec())
+    val secondary by animateColorAsState(scheme.secondary, MaterialTheme.motionScheme.fastEffectsSpec())
+    val tertiary by animateColorAsState(scheme.tertiary, MaterialTheme.motionScheme.fastEffectsSpec())
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = scheme.surfaceContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (oledActive) {
+                Text(
+                    stringResource(R.string.settings_appearance_oled_active),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = scheme.primary,
+                )
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = scheme.background,
+                contentColor = scheme.onBackground,
+                shape = MaterialTheme.shapes.large,
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.settings_appearance_sample_agent),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Surface(
+                        modifier = Modifier.align(Alignment.End),
+                        shape = MaterialTheme.shapes.large,
+                        color = scheme.primary,
+                        contentColor = scheme.onPrimary,
+                    ) {
+                        Text(
+                            stringResource(R.string.settings_appearance_sample_user),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    PaletteSwatches(primary, secondary, tertiary)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaletteSwatches(
+    primary: Color,
+    secondary: Color,
+    tertiary: Color,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf(primary, secondary, tertiary).forEach { color ->
+            Box(
+                Modifier
+                    .size(14.dp)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(color),
             )
         }
     }

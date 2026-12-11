@@ -5,53 +5,46 @@ import com.m57.hermescontrol.theme.HermesStatusColors
 import com.m57.hermescontrol.theme.PaletteColors
 import com.m57.hermescontrol.theme.buildThemeDarkOnly
 
-// ---------------------------------------------------------------------
-// AMOLED — true-black variant of MonochromeTheme. Dark only:
-// background is pure #000000 so OLED panels switch those pixels off,
-// which MonochromeTheme's #121212 baseline doesn't give you.
-// ---------------------------------------------------------------------
-
-private val AmoledFloor = Color(0xFF000000) // background/surface/lowest — nothing darker exists
-private val AmoledContainer = Color(0xFF0D0D0D) // surfaceContainer
-private val AmoledContainerHigh = Color(0xFF1A1A1A) // surfaceContainerHigh, surfaceVariant, status containers
-private val AmoledContainerHighest = Color(0xFF262626) // surfaceContainerHighest, primaryContainer
-private val AmoledOutline = Color(0xFF808080)
-private val AmoledOutlineVariant = Color(0xFF404040)
-private val AmoledTextDim = Color(0xFFB3B3B3) // onSurfaceVariant
-private val AmoledTextBright = Color(0xFFFFFFFF) // pure white — max contrast on black; primary, error, text
-private val AmoledSecondary = Color(0xFFCCCCCC) // secondary accent + warning
-private val AmoledTertiary = Color(0xFF999999) // tertiary accent + success
-private val AmoledInfo = Color(0xFF808080) // info — same value as outline, distinct role
-private val AmoledInversePrimary = Color(0xFF121212) // dark tone on the (light, fallback) inverseSurface
+// True-black canvas with a restrained violet, mint and blue accent family.
+private val AmoledFloor = Color(0xFF000000)
+private val AmoledContainer = Color(0xFF101014)
+private val AmoledContainerHigh = Color(0xFF1C1C22)
+private val AmoledContainerHighest = Color(0xFF282830)
+private val AmoledOutline = Color(0xFF92919D)
+private val AmoledOutlineVariant = Color(0xFF41414B)
+private val AmoledTextDim = Color(0xFFBDBCC8)
+private val AmoledTextBright = Color(0xFFF4F2FA)
+private val AmoledPrimary = Color(0xFFCBB9FF)
+private val AmoledPrimaryContainer = Color(0xFF332751)
+private val AmoledSecondary = Color(0xFF9BE4D0)
+private val AmoledSecondaryContainer = Color(0xFF173C34)
+private val AmoledTertiary = Color(0xFFA8C8FF)
+private val AmoledTertiaryContainer = Color(0xFF20334D)
+private val AmoledInversePrimary = Color(0xFF594490)
+private val AmoledSuccess = Color(0xFF87DCA1)
+private val AmoledWarning = Color(0xFFF5CD77)
+private val AmoledError = Color(0xFFFFB4AB)
 
 /**
- * AMOLED theme — dark-only variant of MonochromeTheme for
- * true-black displays. Background is pure #000000 rather than the
- * #121212 baseline the standard Monochrome preset uses, so surfaceContainerLowest
- * and surfaceContainerLow collapse to the same value — there's nothing
- * darker than black to separate them into. Light mode isn't shipped
- * (a light AMOLED theme is a contradiction); the dispatcher falls back
- * to the default theme.
- *
- * Same accessibility note as MonochromeTheme: status colors are pure
- * grayscale, separated only by lightness, so don't rely on them alone
- * to convey success/warning/error/info — pair with an icon or label.
+ * AMOLED: pure black on the canvas, slightly elevated neutral panels, and
+ * high-contrast accents. Wallpaper colors can replace the accents without
+ * replacing the black canvas. Light mode still falls back to Default.
  */
 val AmoledTheme =
     buildThemeDarkOnly(
         dark =
             PaletteColors(
-                primary = AmoledTextBright,
+                primary = AmoledPrimary,
                 onPrimary = AmoledFloor,
-                primaryContainer = AmoledContainerHighest,
-                onPrimaryContainer = AmoledTextBright,
+                primaryContainer = AmoledPrimaryContainer,
+                onPrimaryContainer = AmoledPrimary,
                 secondary = AmoledSecondary,
                 onSecondary = AmoledFloor,
-                secondaryContainer = AmoledContainerHigh,
+                secondaryContainer = AmoledSecondaryContainer,
                 onSecondaryContainer = AmoledSecondary,
                 tertiary = AmoledTertiary,
                 onTertiary = AmoledFloor,
-                tertiaryContainer = AmoledContainerHigh,
+                tertiaryContainer = AmoledTertiaryContainer,
                 onTertiaryContainer = AmoledTertiary,
                 background = AmoledFloor,
                 onBackground = AmoledTextBright,
@@ -61,8 +54,8 @@ val AmoledTheme =
                 onSurfaceVariant = AmoledTextDim,
                 surfaceDim = AmoledFloor,
                 surfaceBright = AmoledContainerHighest,
-                primaryFixed = AmoledTextBright,
-                primaryFixedDim = AmoledTextBright,
+                primaryFixed = AmoledPrimary,
+                primaryFixedDim = AmoledPrimary,
                 onPrimaryFixed = AmoledFloor,
                 onPrimaryFixedVariant = AmoledFloor,
                 secondaryFixed = AmoledSecondary,
@@ -74,7 +67,7 @@ val AmoledTheme =
                 onTertiaryFixed = AmoledFloor,
                 onTertiaryFixedVariant = AmoledFloor,
                 surfaceContainerLowest = AmoledFloor,
-                surfaceContainerLow = AmoledFloor,
+                surfaceContainerLow = AmoledContainer,
                 surfaceContainer = AmoledContainer,
                 surfaceContainerHigh = AmoledContainerHigh,
                 surfaceContainerHighest = AmoledContainerHighest,
@@ -83,20 +76,20 @@ val AmoledTheme =
                 inversePrimary = AmoledInversePrimary,
                 outline = AmoledOutline,
                 outlineVariant = AmoledOutlineVariant,
-                scrim = Color.Black,
+                scrim = AmoledFloor,
                 status =
                     HermesStatusColors(
-                        success = AmoledTertiary,
+                        success = AmoledSuccess,
                         successContainer = AmoledContainerHigh,
                         onSuccess = AmoledFloor,
-                        warning = AmoledSecondary,
+                        warning = AmoledWarning,
                         warningContainer = AmoledContainerHigh,
                         onWarning = AmoledFloor,
-                        error = AmoledTextBright,
+                        error = AmoledError,
                         errorContainer = AmoledContainerHigh,
                         onError = AmoledFloor,
-                        onErrorContainer = AmoledTextBright,
-                        info = AmoledInfo,
+                        onErrorContainer = AmoledError,
+                        info = AmoledTertiary,
                         infoContainer = AmoledContainerHigh,
                         onInfo = AmoledFloor,
                     ),

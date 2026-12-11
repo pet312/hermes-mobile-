@@ -278,8 +278,8 @@ Every preset is a `ThemePalette` template fill (`PaletteTemplate.kt`): raw
 `ColorScheme` slots, with the error slots derived from the status set.
 
 Dynamic color (Material You on API 31+) is controlled by a `useDynamicColors`
-parameter on `HermesControlTheme`, not a compile-time constant. When dynamic
-colors are active they override the preset's `ColorScheme`, but semantic status
+parameter on `HermesControlTheme`, not a compile-time constant. Fresh installs default to dark AMOLED with dynamic colors; existing saved settings retain their selection. When dynamic
+colors are active they override the preset's `ColorScheme` except dark AMOLED, which retains its neutral surfaces and semantic error roles. Semantic status
 colors (success/warning/error/info) are ALWAYS resolved from the active preset
 via `LocalHermesStatusColors` — never from `MaterialTheme.colorScheme`.
 

@@ -3,6 +3,8 @@ package com.m57.hermescontrol.data.config
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import com.m57.hermescontrol.data.remote.ServerEndpoint
+import com.m57.hermescontrol.theme.ThemePreference
+import com.m57.hermescontrol.theme.ThemePreset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +56,12 @@ object ServerStoreSerializer : Serializer<ServerStoreState> {
         }
 
     override val defaultValue: ServerStoreState =
-        ServerStoreState(baseUrl = ServerEndpoint.DEFAULT_BASE_URL)
+        ServerStoreState(
+            baseUrl = ServerEndpoint.DEFAULT_BASE_URL,
+            themePreference = ThemePreference.DARK,
+            useDynamicColors = true,
+            themePreset = ThemePreset.AMOLED,
+        )
 
     override suspend fun readFrom(input: InputStream): ServerStoreState =
         try {
